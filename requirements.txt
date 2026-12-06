@@ -1,0 +1,7 @@
+# 自动看广告 运行时依赖
+# 安装：run_bg_ads.bat / run_auto_ads.bat 第一次运行时会自动建 .venv 并装好
+# 手动：.venv\Scripts\python.exe -m pip install -r requirements.txt
+numpy>=1.24
+pillow>=10.0
+# WGC 后台抓帧（窗口被遮挡时仍能拿到画面）；2.x 会连带装 opencv-python
+windows-capture>=1.3
