@@ -123,17 +123,58 @@ bat/txt 转 GBK + CRLF、清 `__pycache__`、打包前跑 import 自检。
 
 ## 目录结构
 
-```
-auto_ads.py           主脚本（状态机 + 判据 + 点击）
-game.py               找窗口、取窗口信息
-gcap.py               WGC 抓帧封装
-cv2shim.py            顶替 opencv 的最小替身（windows_capture 只在存图时用 cv2.imwrite）
-requirements.txt       numpy / pillow / windows-capture
-run_bg_ads.bat        源码方式启动（后台模式，自动提权）
-mock_modal_test.py    离线回归测试（不碰鼠标、不需要游戏窗口）
-packaging/            发布打包：pack.py + 启动.bat + 诊断器 + 使用说明
-probe_*.py / watch_cta.py / *_test.py    开发期诊断脚本，可忽略
-```
+> **想读懂代码，按这个顺序看**：`auto_ads.py` 顶部的判据常量（每段都写了实测数值）
+> → `Detector.analyze()` 怎么判状态 → `AutoAd.run()` 怎么走状态机。
+
+### 运行必需（免安装包里就这几个）
+
+| 文件 | 作用 |
+|---|---|
+| `auto_ads.py` | 主脚本：判据常量 + `Detector.analyze()` 判状态 + `AutoAd.run()` 状态机与点击 |
+| `gcap.py` | WGC 抓帧封装，窗口被遮挡也能拿到画面 |
+| `game.py` | 找游戏窗口、取矩形与 DPI、判断是否最小化 |
+| `cv2shim.py` | opencv 的最小替身，只实现 `imwrite` 存图（省掉 127MB 的 cv2） |
+| `requirements.txt` | 三个依赖：numpy / pillow / windows-capture |
+
+### 打包与诊断（`packaging/`）
+
+| 文件 | 作用 |
+|---|---|
+| `pack.py` | 一条命令产出免安装包：下载 embeddable、挑依赖、写 `_pth`、转 GBK、自检、压 zip |
+| `启动.bat` | 包内入口：自提权 → 以 `--bg` 跑 `auto_ads.py` |
+| `详细日志.bat` | 同上，追加 `--verbose` |
+| `收集诊断信息.bat` | 双击生成 `诊断报告_*.zip`（只读、不点击游戏） |
+| `collect_diag.py` | 诊断器实现：系统/DPI/权限/锁屏/窗口/抓帧/识别/进程/日志尾部/截图 |
+| `使用说明.txt` | 给最终用户的图文说明（包里那份，转成 GBK 落盘） |
+
+### 源码方式启动
+
+| 文件 | 作用 |
+|---|---|
+| `run_bg_ads.bat` | 建 venv、装依赖、自提权，然后后台模式跑（推荐，能被遮挡） |
+| `run_auto_ads.bat` | 同上，但是前台截图模式（窗口被盖住就失效，只用于对比排障） |
+| `run_live_cta_test.bat` | 实机全自动测「立即开玩」怎么退出（**会消耗 1 次广告机会**） |
+
+### 测试与观察
+
+| 文件 | 作用 |
+|---|---|
+| `mock_modal_test.py` | **离线回归 22 项**：假时钟 + 假画面，不碰鼠标、不需要游戏窗口。改判据前先跑它 |
+| `watch_cta.py` / `watch_cta.bat` | 只识别不点击，把每次状态变化和判据数值打出来，用于手动造问题 |
+| `watch.py` | 连续抓帧存到 `shots/seq/`，看状态是怎么一帧帧变的 |
+
+### 开发期探针（一次性排查用，日常不需要跑）
+
+| 文件 | 当时用来查什么 |
+|---|---|
+| `probe.py` | 游戏进程、窗口矩形、DPI、子窗口结构 |
+| `probe_cef.py` | 「后台点击为什么点不动」：子窗口树、完整性级别、投递消息的返回码 |
+| `probe_click.py` / `.bat` | 零风险验证后台点击：只切商店页标签，不消耗次数、不改游戏状态 |
+| `test_silent_e2e.py` | 端到端验证静默点击 + 遮挡场景 + EXSTYLE/光标是否还原 |
+| `cover_test.py` | 用置顶无边框窗口把游戏整个盖住，验证 WGC 还能不能抓到真实画面 |
+| `listwin.py` | 列出所有可见窗口（标题/类名/PID），游戏标题对不上时用 |
+| `wgc_test.py` | 单测 WGC 三种场景：前台可见 / 被完全遮挡 / 最小化 |
+| `live_cta_test.py` | 实机跑一轮「立即开玩」并逐步记录退出过程 |
 
 ## 已知限制
 
