@@ -4,10 +4,15 @@ Windows 桌面端的**纯视觉**自动化脚本：抓游戏窗口画面 → 判
 
 不用注入、不改内存、不读游戏数据，只做两件事：**看屏幕**、**模拟鼠标**。
 
-> **不想装 Python？** 到 [Releases](../../releases) 下载
-> `auto-ads-watcher_v20261205_portable.zip`（29MB，解压后 69MB）→ 解压到硬盘
-> → 双击 `启动.bat` → UAC 点「是」。包内自带 Python 3.12.10 运行时和全部依赖，
-> 不联网、不安装任何东西。
+> **只想用，不想装 Python？**
+> 打开 [Releases 最新版](https://github.com/XiaoMing-DeBugProMax/auto-ads-watcher/releases/latest)，
+> 在 **Assets** 里下载 `auto-ads-watcher_v20261205_portable.zip`（29MB，解压后 69MB）
+> → 解压到硬盘 → 双击 `启动.bat` → UAC 点「是」。
+> 包内自带 Python 3.12.10 运行时和全部依赖，不联网、不安装任何东西。
+> 详细步骤见下方[「快速开始 · 方式一」](#方式一免安装包不写代码的人用这个推荐)。
+>
+> **本仓库（这里）放的是源码**，方便阅读和一起改进；可直接运行的成品包在 **Releases**，
+> 不进 git 历史（二进制塞进版本库会让 clone 越来越慢）。
 
 ---
 
@@ -43,14 +48,25 @@ SendInput / mouse_event 真实点击 + 点击后核对画面是否变化（防�
 
 ## 快速开始
 
-### 方式一：免安装包（推荐给不需要改代码的人）
+### 方式一：免安装包（不写代码的人用这个，推荐）
 
-```
-python packaging/pack.py        # 生成 dist/自动看广告_免安装版/ 和 dist/*.zip
-```
+**① 下载** —— 打开 [Releases 最新版](https://github.com/XiaoMing-DeBugProMax/auto-ads-watcher/releases/latest)，
+在页面下方 **Assets** 里点 `auto-ads-watcher_v20261205_portable.zip`（约 29MB）。
 
-把 zip 发给对方 → 解压到硬盘（不要在压缩包里直接双击）→ 双击 `启动.bat` → UAC 点「是」。
-包内自带 Python 运行时和全部依赖，**不联网、不安装任何东西**。
+> ⚠️ **不要点** Assets 上面的 `Source code (zip)` / `Source code (tar.gz)`。
+> 那是源码快照，里面没有 Python 运行时，解压后双击 `启动.bat` 会提示找不到 python。
+
+**② 解压到硬盘** —— 右键 zip →「全部解压缩」，解到任意路径（建议 `D:\auto-ads` 这类纯英文目录）。
+**不要在压缩包里直接双击运行**，Windows 会把它展开到临时目录，日志和配置下次就找不到了。
+
+**③ 双击 `启动.bat`** —— 弹出 UAC 提示点「是」（**必须管理员**，否则模拟点击会被游戏进程拦掉）。
+若出现「Windows 已保护你的电脑」→ 点「更多信息」→「仍要运行」。
+
+**④ 切到游戏** —— 让游戏停在「商店 - 看广告领取」界面，窗口不要最小化。
+脚本检测到你在商店页会自己开始；你切到别处时它不会乱点。**停止：F8 或 ESC**。
+
+包内自带 Python 3.12.10 运行时和全部依赖，**不联网、不装任何东西、不写注册表**。
+完整操作步骤和常见问题见包内 `使用说明.txt`；跑不通就双击 `收集诊断信息.bat`。
 
 ### 方式二：源码运行
 
@@ -61,6 +77,25 @@ python -m venv .venv
 ```
 
 或用 `run_bg_ads.bat`（自动建 venv、装依赖、自提权）。
+
+### 方式三：改完代码，重新打成免安装包
+
+```bat
+python packaging/pack.py
+```
+
+约半分钟，产出两样东西：
+
+```
+dist/自动看广告_免安装版/                     文件夹，直接双击「启动.bat」就能跑
+dist/自动看广告_免安装版_vYYYYMMDD.zip        发给别人用的压缩包
+```
+
+`pack.py` 替你处理了这些容易踩的坑：下载 Python embeddable、只挑 `numpy / PIL / windows_capture`
+（不带 opencv，省 140MB）、手写 `python312._pth`（漏掉 `..` 会 `ModuleNotFoundError: gcap`）、
+bat/txt 转 GBK + CRLF、清 `__pycache__`、打包前跑 import 自检。
+
+> 发新版时把 zip 传到 **Releases**，不要 `git add` 进仓库 —— 二进制进 git 历史会让 clone 越来越慢。
 
 ## 常用参数
 
